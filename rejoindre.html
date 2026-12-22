@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#bf1e2e">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="./icon-192.png">
+<title>Rejoindre Blast Prefab</title>
+<style>
+:root{--ink:#1b2430;--muted:#667085;--line:#cfd4dc;--brand:#bf1e2e;color-scheme:light only}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:440px;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.card>img{align-self:center;width:120px;height:auto}
+h1{margin:0;text-align:center;color:var(--brand);font-size:24px}
+p{margin:0;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:14px}
+form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+input{width:100%;min-height:46px;font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid #f3a7ae;outline-offset:1px}
+button{min-height:46px;font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+button.link{background:none;border:0;color:var(--brand)}
+button:disabled{opacity:.6}
+#error{background:#fef3f2;color:#b42318;border-radius:8px;padding:10px 14px;font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main><div class="card">
+<img src="./splash-logo.png" alt="BLAST">
+<h1>Rejoindre Blast Prefab</h1>
+<p id="intro">Ouverture de l'invitation…</p>
+<form id="form" hidden>
+<label>Prénom<input id="first" autocomplete="given-name" maxlength="60" required></label>
+<label>Nom<input id="last" autocomplete="family-name" maxlength="60" required></label>
+<p class="muted">Ton prénom et ton nom seront affichés dans l'historique, à côté de tes saisies, corrections et suppressions.</p>
+<label>E-mail<input id="email" type="email" autocomplete="email" autocapitalize="none" required></label>
+<label>Mot de passe<input id="password" type="password" autocomplete="new-password" maxlength="72" required></label>
+<p id="hint" class="muted">8 caractères minimum. L'e-mail et le mot de passe te serviront à chaque connexion.</p>
+<p id="error" role="alert" hidden></p>
+<button id="go">Accepter et entrer</button>
+<button id="swap" type="button" class="link">J'ai déjà un compte</button>
+</form>
+<button id="open" type="button" hidden>Ouvrir l'application</button>
+</div></main>
+<script>
+const API = "https://fxjnsbzuftlhysrtnjir.supabase.co", KEY = "sb_publishable_wrnm1bCKOMf2SGpWZPRV2Q_mhbzCbmY", SESSION = "sb-fxjnsbzuftlhysrtnjir-auth-token";
+const $ = (id) => document.getElementById(id);
+const token = /invitation=([0-9a-f]{64})(?![0-9a-f])/i.exec(location.hash)?.[1].toLowerCase();
+let known = false;
+
+async function post(path, body, bearer) {
+  const r = await fetch(API + path, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(bearer && { Authorization: "Bearer " + bearer }) }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw Object.assign(new Error(data?.message || data?.msg || "Service indisponible. Réessaie dans un instant."), { code: data?.error_code });
+  return data;
+}
+const say = (e) => { $("error").textContent = e instanceof TypeError ? "Il faut du réseau. Réessaie." : e.message; $("error").hidden = false; };
+const stop = (text) => { $("intro").textContent = text; $("form").hidden = true; $("open").hidden = false; };
+const setKnown = (v) => {
+  known = v;
+  $("swap").textContent = v ? "Je n'ai pas de compte" : "J'ai déjà un compte";
+  $("go").textContent = v ? "Se connecter et entrer" : "Accepter et entrer";
+  $("hint").hidden = v;
+  $("password").autocomplete = v ? "current-password" : "new-password";
+};
+
+// the app's service worker files every opened page under "./": put the app back so it still opens offline
+async function healCache() {
+  try {
+    const html = await fetch("./index.html?r=" + Date.now(), { cache: "no-store" });
+    if (!html.ok) return;
+    for (const k of await caches.keys()) if (k.startsWith("blast-prefab")) {
+      const c = await caches.open(k);
+      await c.put("./", html.clone());
+      for (const q of await c.keys()) if (q.url.includes("index.html?r=")) await c.delete(q);
+    }
+  } catch {}
+}
+
+async function start() {
+  if (navigator.serviceWorker?.controller) setTimeout(healCache, 1500);
+  if (!token) return stop("Ce lien d'invitation est incomplet. Demande qu'on te le renvoie en entier.");
+  let signedIn = false;
+  try { signedIn = !!localStorage.getItem(SESSION); } catch {}
+  if (signedIn) return stop("Un compte Blast Prefab est déjà connecté sur cet appareil. Pour utiliser cette invitation avec un autre compte, déconnecte-toi d'abord dans l'application.");
+  try {
+    const i = await post("/rest/v1/rpc/read_invitation", { t: token });
+    if (i.state !== "pending") return stop("Cette invitation n'est plus valable. Demandes-en une nouvelle.");
+    $("intro").textContent = (i.from || "L'administrateur") + " t'invite à rejoindre " + i.plant + "." + (i.message ? " " + i.message : "");
+    $("form").hidden = false;
+  } catch (e) { $("intro").textContent = e instanceof TypeError ? "Il faut du réseau pour ouvrir l'invitation. Recharge la page." : e.message; }
+}
+
+$("swap").onclick = () => { setKnown(!known); $("error").hidden = true; };
+$("open").onclick = () => location.replace("./");
+$("form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  $("error").hidden = true;
+  const first = $("first").value.trim(), last = $("last").value.trim(), email = $("email").value.trim().toLowerCase(), password = $("password").value;
+  const real = (s) => (s.match(/\p{L}/gu) || []).length >= 2;
+  if (!real(first) || !real(last)) return say(new Error("Écris ton prénom et ton nom complets."));
+  if (!known && password.length < 8) return say(new Error("Mot de passe : 8 caractères minimum."));
+  const label = $("go").textContent;
+  $("go").disabled = true; $("go").textContent = "Patiente…";
+  try {
+    if (!known) {
+      const r = await post("/functions/v1/rejoindre", { token, email, password, named: true });
+      if (r?.exists) setKnown(true);
+      if (r?.error) throw new Error(r.error);
+      setKnown(true);
+    }
+    let s;
+    try { s = await post("/auth/v1/token?grant_type=password", { email, password }); }
+    catch (e) { throw e.code === "invalid_credentials" ? new Error("E-mail ou mot de passe incorrect.") : e; }
+    await post("/rest/v1/rpc/join_shared_invitation", { t: token, p_first: first, p_last: last }, s.access_token);
+    s.expires_at ??= Math.floor(Date.now() / 1000) + s.expires_in;
+    localStorage.setItem(SESSION, JSON.stringify(s));
+    location.replace("./");
+  } catch (e) { say(e); $("go").disabled = false; $("go").textContent = known ? "Se connecter et entrer" : label; }
+};
+start();
+</script>
+</body>
+</html>
