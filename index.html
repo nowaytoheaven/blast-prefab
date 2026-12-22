@@ -13,8 +13,42 @@
     <meta name="color-scheme" content="light only" />
     <title>Blast Prefab</title>
     <meta name="claude:search" content="Application de suivi d'une usine de préfabrication béton : saisie de la production et des rebuts, enlèvements rattachés aux commandes, stock, matières consommées, journal des pannes et TRS. Interface en français, adaptée au téléphone. Données d'exemple d'une Unité de Préfabrication." />
-    <style>.splash{z-index:100;background:#fff;flex-direction:column;justify-content:center;align-items:center;gap:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;position:fixed;inset:0}.splash img{width:220px;height:auto}.splash b{color:#bf1e2e;letter-spacing:.02em;font-size:22px}</style>
-    <script type="module" crossorigin src="./index-Dy0NoTF4.js"></script>
+    <style>.splash{z-index:100;background:#fff;flex-direction:column;justify-content:center;align-items:center;gap:18px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;position:fixed;inset:0}.splash img{object-fit:contain;width:220px;height:auto;max-height:34dvh}.splash b{color:#bf1e2e;letter-spacing:.02em;font-size:22px}#start-help{box-sizing:border-box;text-align:center;color:#101828;max-width:420px;padding:0 16px;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}#start-help p{margin:0 0 12px}#start-help button{color:#fff;background:#bf1e2e;border:0;border-radius:10px;min-height:48px;padding:0 24px;font:600 16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}</style>
+    <script>
+      // Opening screen: when a file of the app was cut, reload by itself (twice at most), then offer a button. Must stay inline: nothing else is loaded yet.
+      (function () {
+        var KEY = "blast-prefab-start", late = false;
+        function tell() {
+          var splash = document.querySelector(".splash");
+          if (!splash || document.getElementById("start-help")) return;
+          var box = document.createElement("div"), text = document.createElement("p"), go = document.createElement("button");
+          box.id = "start-help"; box.setAttribute("role", "alert");
+          text.textContent = "L'application met trop de temps à s'ouvrir. Vérifie le réseau, puis recharge. Tes saisies enregistrées sont gardées.";
+          go.type = "button"; go.textContent = "Recharger"; go.onclick = function () { location.reload(); };
+          box.appendChild(text); box.appendChild(go); splash.appendChild(box);
+        }
+        function cut() {
+          var past = [];
+          try { past = JSON.parse(sessionStorage.getItem(KEY) || "[]").filter(function (t) { return Date.now() - t < 60000; }); } catch (e) { return tell(); }
+          if (past.length >= 2) return tell();
+          past.push(Date.now());
+          try { sessionStorage.setItem(KEY, JSON.stringify(past)); } catch (e) { return tell(); }
+          setTimeout(function () { location.reload(); }, 1000);
+        }
+        var once = false;
+        addEventListener("error", function (e) {
+          var t = e.target;
+          if (once || !t || !(t.tagName === "SCRIPT" || (t.tagName === "LINK" && t.rel === "stylesheet"))) return;
+          once = true; cut();
+        }, true);
+        setTimeout(function () { late = true; }, 20000);
+        var watch = setInterval(function () {
+          if (document.readyState !== "loading" && !document.querySelector(".splash")) clearInterval(watch);
+          else if (late) tell();
+        }, 1000);
+      })();
+    </script>
+    <script type="module" crossorigin src="./index-Dpn8bqKA.js"></script>
     <link rel="stylesheet" crossorigin href="./index-BQigwiE5.css">
   </head>
   <body>
