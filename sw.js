@@ -5,6 +5,8 @@ self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => 
 self.addEventListener("message", (e) => { if (e.data?.cache) e.waitUntil(caches.open(CACHE).then((c) => Promise.all(e.data.cache.map(async (u) => { if (!(await c.match(u))) await c.add(u).catch(() => {}); })))); });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  // pages beside the app, like the entry page of testers, must never be kept in its place
+  if (e.request.mode === "navigate" && !["", "index.html"].includes(new URL(e.request.url).pathname.slice(new URL(self.registration.scope).pathname.length))) return;
   e.respondWith(caches.open(CACHE).then(async (c) => {
     const page = e.request.mode === "navigate", key = page ? "./" : e.request;
     const hit = await c.match(key);

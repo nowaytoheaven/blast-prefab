@@ -34,6 +34,7 @@ button:disabled{opacity:.6}
 <img src="./splash-logo.png" alt="BLAST">
 <h1>Rejoindre Blast Prefab</h1>
 <p id="intro">Ouverture de l'invitation…</p>
+<p id="until" class="muted" hidden></p>
 <form id="form" hidden>
 <label>Prénom<input id="first" autocomplete="given-name" maxlength="60" required></label>
 <label>Nom<input id="last" autocomplete="family-name" maxlength="60" required></label>
@@ -90,8 +91,11 @@ async function start() {
   if (signedIn) return stop("Un compte Blast Prefab est déjà connecté sur cet appareil. Pour utiliser cette invitation avec un autre compte, déconnecte-toi d'abord dans l'application.");
   try {
     const i = await post("/rest/v1/rpc/read_invitation", { t: token });
-    if (i.state !== "pending") return stop("Cette invitation n'est plus valable. Demandes-en une nouvelle.");
+    if (i.state !== "pending") return stop(i.state === "full" ? "Ce lien a déjà servi au nombre de personnes prévu. Demandes-en un nouveau." : "Ce lien n'est plus valable. Demandes-en un nouveau.");
+    if (!i.tester) return location.replace("./" + location.hash);
     $("intro").textContent = (i.from || "L'administrateur") + " t'invite à rejoindre " + i.plant + "." + (i.message ? " " + i.message : "");
+    $("until").textContent = "L'essai se termine le " + new Date(i.expires_at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + ".";
+    $("until").hidden = false;
     $("form").hidden = false;
   } catch (e) { $("intro").textContent = e instanceof TypeError ? "Il faut du réseau pour ouvrir l'invitation. Recharge la page." : e.message; }
 }
