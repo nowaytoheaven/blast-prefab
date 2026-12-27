@@ -1,0 +1,1 @@
+import{Hc as e,ct as t,st as n}from"./index-Bedab-hk.js";var r=e();function i(e,i,a){let o=r.useRef(null),s=r.useRef(!1);r.useEffect(()=>{let n=t(e);n&&a(n.id)&&(o.current=n.from)},[]),r.useEffect(()=>{if(i)s.current=!0;else if(s.current&&o.current!==null){let e=o.current;o.current=null,e&&n(e)}},[i])}export{i as t};
