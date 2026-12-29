@@ -93,8 +93,8 @@ async function start() {
     const i = await post("/rest/v1/rpc/read_invitation", { t: token });
     if (i.state !== "pending") return stop(i.state === "full" ? "Ce lien a déjà servi au nombre de personnes prévu. Demandes-en un nouveau." : "Ce lien n'est plus valable. Demandes-en un nouveau.");
     if (!i.tester) return location.replace("./" + location.hash);
-    $("intro").textContent = (i.from || "L'administrateur") + " t'invite à rejoindre " + i.plant + "." + (i.message ? " " + i.message : "");
-    $("until").textContent = "L'essai se termine le " + new Date(i.expires_at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + ".";
+    $("intro").textContent = (i.from || "L'administrateur") + (i.own ? " t'invite à essayer Blast Prefab avec ta propre usine : tu pars de zéro, avec tes données à toi." : " t'invite à rejoindre " + i.plant + ".") + (i.message ? " " + i.message : "");
+    $("until").textContent = (i.own ? "Ce lien sert jusqu'au " : "L'essai se termine le ") + new Date(i.expires_at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + ".";
     $("until").hidden = false;
     $("form").hidden = false;
   } catch (e) { $("intro").textContent = e instanceof TypeError ? "Il faut du réseau pour ouvrir l'invitation. Recharge la page." : e.message; }

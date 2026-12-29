@@ -1,0 +1,1 @@
+function e(e,t){let n=[...new Set([...e?.former??[]].reverse())].filter(e=>e.trim()&&e!==t);return n.length?`Anciennement ${n.join(`, `)}`:``}export{e as t};
