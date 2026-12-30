@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./web-CtPGUyBI.js","./index-BI3PoRBn.js","./index-Clf6M7Av.css"])))=>i.map(i=>d[i]);
+import{Ki as e,Ui as t}from"./index-BI3PoRBn.js";var n=e(`Share`,{web:()=>t(()=>import(`./web-CtPGUyBI.js`).then(e=>new e.ShareWeb),__vite__mapDeps([0,1,2]),import.meta.url)});export{n as Share};

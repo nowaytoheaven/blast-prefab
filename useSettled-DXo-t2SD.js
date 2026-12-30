@@ -1,0 +1,1 @@
+import{Yl as e}from"./index-BI3PoRBn.js";var t=e();function n(e,n=700){let r=JSON.stringify(e),[i,a]=t.useState(r);return t.useEffect(()=>{if(r===i)return;let e=setTimeout(()=>a(r),n);return()=>clearTimeout(e)},[r,i,n]),r===i?e:null}export{n as t};
