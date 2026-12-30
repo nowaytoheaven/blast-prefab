@@ -1,0 +1,1 @@
+import{Yl as e,dt as t,ft as n}from"./index-C87snJDQ.js";var r=e();function i(e,i,a){let o=r.useRef(null),s=r.useRef(!1);r.useEffect(()=>{let t=n(e);t&&a(t.id)&&(o.current=t.from)},[]),r.useEffect(()=>{if(i)s.current=!0;else if(s.current&&o.current!==null){let e=o.current;o.current=null,e&&t(e)}},[i])}export{i as t};

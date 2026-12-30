@@ -1,0 +1,1 @@
+import{Xi as e}from"./index-C87snJDQ.js";var t=e();function n({texts:e}){return t.jsx(t.Fragment,{children:e.map(e=>t.jsx(`span`,{className:`field-alert`,role:`status`,children:e},e))})}export{n as t};

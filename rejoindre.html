@@ -38,10 +38,10 @@ button:disabled{opacity:.6}
 <form id="form" hidden>
 <label>Prénom<input id="first" autocomplete="given-name" maxlength="60" required></label>
 <label>Nom<input id="last" autocomplete="family-name" maxlength="60" required></label>
-<p class="muted">Ton prénom et ton nom seront affichés dans l'historique, à côté de tes saisies, corrections et suppressions.</p>
+<p class="muted">Votre prénom et votre nom seront affichés dans l'historique, à côté de vos saisies, corrections et suppressions.</p>
 <label>E-mail<input id="email" type="email" autocomplete="email" autocapitalize="none" required></label>
 <label>Mot de passe<input id="password" type="password" autocomplete="new-password" maxlength="72" required></label>
-<p id="hint" class="muted">8 caractères minimum. L'e-mail et le mot de passe te serviront à chaque connexion.</p>
+<p id="hint" class="muted">8 caractères minimum. L'e-mail et le mot de passe vous serviront à chaque connexion.</p>
 <p id="error" role="alert" hidden></p>
 <button id="go">Accepter et entrer</button>
 <button id="swap" type="button" class="link">J'ai déjà un compte</button>
@@ -57,10 +57,10 @@ let known = false;
 async function post(path, body, bearer) {
   const r = await fetch(API + path, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(bearer && { Authorization: "Bearer " + bearer }) }, body: JSON.stringify(body) });
   const data = await r.json().catch(() => null);
-  if (!r.ok) throw Object.assign(new Error(data?.message || data?.msg || "Service indisponible. Réessaie dans un instant."), { code: data?.error_code });
+  if (!r.ok) throw Object.assign(new Error(data?.message || data?.msg || "Service indisponible. Réessayez dans un instant."), { code: data?.error_code });
   return data;
 }
-const say = (e) => { $("error").textContent = e instanceof TypeError ? "Il faut du réseau. Réessaie." : e.message; $("error").hidden = false; };
+const say = (e) => { $("error").textContent = e instanceof TypeError ? "Il faut du réseau. Réessayez." : e.message; $("error").hidden = false; };
 const stop = (text) => { $("intro").textContent = text; $("form").hidden = true; $("open").hidden = false; };
 const setKnown = (v) => {
   known = v;
@@ -85,19 +85,19 @@ async function healCache() {
 
 async function start() {
   if (navigator.serviceWorker?.controller) setTimeout(healCache, 1500);
-  if (!token) return stop("Ce lien d'invitation est incomplet. Demande qu'on te le renvoie en entier.");
+  if (!token) return stop("Ce lien d'invitation est incomplet. Demandez qu'on vous le renvoie en entier.");
   let signedIn = false;
   try { signedIn = !!localStorage.getItem(SESSION); } catch {}
-  if (signedIn) return stop("Un compte Blast Prefab est déjà connecté sur cet appareil. Pour utiliser cette invitation avec un autre compte, déconnecte-toi d'abord dans l'application.");
+  if (signedIn) return stop("Un compte Blast Prefab est déjà connecté sur cet appareil. Pour utiliser cette invitation avec un autre compte, déconnectez-vous d'abord dans l'application.");
   try {
     const i = await post("/rest/v1/rpc/read_invitation", { t: token });
-    if (i.state !== "pending") return stop(i.state === "full" ? "Ce lien a déjà servi au nombre de personnes prévu. Demandes-en un nouveau." : "Ce lien n'est plus valable. Demandes-en un nouveau.");
+    if (i.state !== "pending") return stop(i.state === "full" ? "Ce lien a déjà servi au nombre de personnes prévu. Demandez-en un nouveau." : "Ce lien n'est plus valable. Demandez-en un nouveau.");
     if (!i.tester) return location.replace("./" + location.hash);
-    $("intro").textContent = (i.from || "L'administrateur") + (i.own ? " t'invite à essayer Blast Prefab avec ta propre usine : tu pars de zéro, avec tes données à toi." : " t'invite à rejoindre " + i.plant + ".") + (i.message ? " " + i.message : "");
+    $("intro").textContent = (i.from || "L'administrateur") + (i.own ? " vous invite à essayer Blast Prefab avec votre propre usine : vous partez de zéro, avec vos propres données." : " vous invite à rejoindre " + i.plant + ".") + (i.message ? " " + i.message : "");
     $("until").textContent = (i.own ? "Ce lien sert jusqu'au " : "L'essai se termine le ") + new Date(i.expires_at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + ".";
     $("until").hidden = false;
     $("form").hidden = false;
-  } catch (e) { $("intro").textContent = e instanceof TypeError ? "Il faut du réseau pour ouvrir l'invitation. Recharge la page." : e.message; }
+  } catch (e) { $("intro").textContent = e instanceof TypeError ? "Il faut du réseau pour ouvrir l'invitation. Rechargez la page." : e.message; }
 }
 
 $("swap").onclick = () => { setKnown(!known); $("error").hidden = true; };
@@ -107,7 +107,7 @@ $("form").onsubmit = async (ev) => {
   $("error").hidden = true;
   const first = $("first").value.trim(), last = $("last").value.trim(), email = $("email").value.trim().toLowerCase(), password = $("password").value;
   const real = (s) => (s.match(/\p{L}/gu) || []).length >= 2;
-  if (!real(first) || !real(last)) return say(new Error("Écris ton prénom et ton nom complets."));
+  if (!real(first) || !real(last)) return say(new Error("Écrivez votre prénom et votre nom complets."));
   if (!known && password.length < 8) return say(new Error("Mot de passe : 8 caractères minimum."));
   const label = $("go").textContent;
   $("go").disabled = true; $("go").textContent = "Patiente…";
